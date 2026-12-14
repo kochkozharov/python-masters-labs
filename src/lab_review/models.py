@@ -38,6 +38,46 @@ class Submission:
         return fingerprint(data)
 
 
+@dataclass(frozen=True)
+class Assignment:
+    assignment_id: str
+    template: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class Evidence:
+    source: str
+    start_line: int
+    end_line: int
+    submission_id: str
+
+
+@dataclass(frozen=True)
+class Similarity:
+    score: float | None
+    explanation: str
+    evidence: tuple[Evidence, ...] = ()
+    candidate_id: str | None = None
+
+
+@dataclass(frozen=True)
+class Feedback:
+    criterion_id: str
+    explanation: str
+    score: float | None = None
+
+
+@dataclass(frozen=True)
+class AnalysisReport:
+    submission_id: str
+    analyzer_id: str
+    analyzer_version: str
+    similarity: tuple[Similarity, ...] = ()
+    rubric_feedback: tuple[Feedback, ...] = ()
+    review_required: bool = False
+    config_hash: str | None = None
+
+
 def fingerprint(data: object) -> str:
     payload = json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     return sha256(payload.encode()).hexdigest()

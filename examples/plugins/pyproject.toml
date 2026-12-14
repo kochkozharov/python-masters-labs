@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools==82.0.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lab-review-example"
+version = "1.0.0"
+requires-python = ">=3.11"
+
+[project.entry-points."lab_review.analyzers"]
+ai-declaration = "example_analyzers:DeclarationAnalyzer"
+
+[tool.setuptools.packages.find]
+where = ["src"]

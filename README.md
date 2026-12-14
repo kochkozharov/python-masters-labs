@@ -11,3 +11,5 @@ uv run lab-review import data/submissions.jsonl
 uv run lab-review import data/invalid_submissions.jsonl
 uv run python -m unittest discover -s tests -v
 ```
+
+В тестах проверяются также два анализатора. Один считает непустые строки, второй находит строки разрешённого шаблона. Подробнее в [отчёте ЛР 1](reports/lab-1.md).
