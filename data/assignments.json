@@ -1,0 +1,4 @@
+[
+  {"assignment_id": "lab-example", "template": ["from math import sqrt", "import math"]},
+  {"assignment_id": "other", "template": []}
+]

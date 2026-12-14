@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools==82.0.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lab-review"
+version = "1.0.0"
+description = "Учебная система приёма и анализа лабораторных работ"
+requires-python = ">=3.11"
+
+[project.scripts]
+lab-review = "lab_review.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

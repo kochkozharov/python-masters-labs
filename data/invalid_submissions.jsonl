@@ -1,0 +1,6 @@
+{"submission_id":"example-1","assignment_id":"lab-example","student_id":"demo-1","timestamp":"2026-01-01T10:00:00+03:00","text":"Пример работы","code":"import math\nprint(math.sqrt(4))","ai_declaration":{"used":false,"description":""}}
+{"submission_id":"example-1","assignment_id":"lab-example","student_id":"demo-1","timestamp":"2026-01-01T10:00:00+03:00","text":"Пример работы","code":"import math\nprint(math.sqrt(4))","ai_declaration":{"used":false,"description":""}}
+{"submission_id":"example-1","assignment_id":"lab-example","student_id":"demo-1","timestamp":"2026-01-01T10:00:00+03:00","text":"Другая работа","code":"import math\nprint(math.sqrt(4))","ai_declaration":{"used":false,"description":""}}
+{"broken":
+{"submission_id":"example-1","assignment_id":"lab-example","student_id":"","timestamp":"2026-01-01T10:00:00+03:00","text":"Пример работы","code":"import math\nprint(math.sqrt(4))","ai_declaration":{"used":false,"description":""}}
+{"submission_id":"example-2","assignment_id":"lab-example","student_id":"demo-2","timestamp":"2026-01-01T11:00:00+03:00","text":"Второй пример","code":"print(sum([1, 2, 3]))","ai_declaration":{"used":true,"description":"Подсказка по sum"}}
