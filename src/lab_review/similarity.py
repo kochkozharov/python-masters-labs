@@ -1,12 +1,16 @@
 import ast
 import io
 import tokenize
+from heapq import nsmallest
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 
 from .analysis import Context
 from .intake import SubmissionSource
-from .models import AnalysisReport, Evidence, Similarity, Submission, parse_submission
+from .models import AnalysisReport, Evidence, Similarity, Submission, fingerprint, parse_submission
+
+
+DEFAULT_THRESHOLDS = {"tokens": 0.25, "ast": 1.0}
 
 
 SKIP = {
@@ -90,8 +94,7 @@ def jaccard_original(left: Features, right: Features) -> float | None:
 
 
 def jaccard(left: Features, right: Features) -> float | None:
-    small, large = (left, right) if len(left) <= len(right) else (right, left)
-    common = sum(gram in large for gram in small)
+    common = len(left.keys() & right.keys())
     size = len(left) + len(right) - common
     return common / size if size else None
 
@@ -143,8 +146,6 @@ def top_candidates(
     if limit < 1:
         raise ValueError("limit должен быть положительным")
     reports = (compare(query, item, method) for item in corpus if compatible(query, item))
-    from heapq import nsmallest
-
     return tuple(nsmallest(
         limit,
         reports,
@@ -154,11 +155,11 @@ def top_candidates(
 
 class SimilarityAnalyzer:
     def __init__(
-        self, method: str, corpus: Callable[[], Iterator[Submission]], threshold: float = 0.8,
+        self, method: str, corpus: Callable[[], Iterator[Submission]], threshold: float | None = None,
     ) -> None:
         self.method = method
         self.corpus = corpus
-        self.threshold = threshold
+        self.threshold = DEFAULT_THRESHOLDS[method] if threshold is None else threshold
 
     def analyze(self, submission: Submission, context: Context) -> AnalysisReport:
         template = context.assignment.template
@@ -173,4 +174,5 @@ class SimilarityAnalyzer:
         review = any(report.score is not None and report.score >= self.threshold for report in reports)
         return AnalysisReport(
             submission.submission_id, self.method, "1", similarity=reports, review_required=review,
+            config_hash=fingerprint((self.method, self.threshold, template)),
         )

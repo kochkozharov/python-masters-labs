@@ -14,10 +14,8 @@ uv run python -m unittest discover -s tests -v
 
 В тестах проверяются также два анализатора. Один считает непустые строки, второй находит строки разрешённого шаблона. Подробнее в [отчёте ЛР 1](reports/lab-1.md).
 
-## ЛР 2. Сравнение пар
+## ЛР 2
 
-```sh
-uv run python -m lab_review.pair_baseline > reports/lab-2-pairs.jsonl
-```
+Откройте [ноутбук с результатами](notebooks/lab-2.ipynb). Для повторного запуска в JupyterLab из корня проекта используйте `uv run --with jupyterlab jupyter lab notebooks/lab-2.ipynb`.
 
-Команда сохраняет оценки, номера строк и сведения об исключённых шаблонах. Конвейер читает JSONL построчно, затем хранит признаки корпуса в памяти. Нормализация AST стирает различия между отдельными именами.
+Качество из командной строки проверяется через `uv run python -m lab_review.experiment`, нагрузка и профиль через `uv run python -m lab_review.experiment --benchmark`. Учебный корпус можно восстановить командой `uv run python experiments/make_corpus.py`.
