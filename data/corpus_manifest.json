@@ -1,0 +1,514 @@
+[
+  {
+    "submission_id": "f00-original",
+    "assignment_id": "lab-example",
+    "family_id": "f00",
+    "split": "tune",
+    "variant": "original",
+    "origin": "написан для ЛР"
+  },
+  {
+    "submission_id": "f00-exact",
+    "assignment_id": "lab-example",
+    "family_id": "f00",
+    "split": "tune",
+    "variant": "exact",
+    "origin": "f00-original"
+  },
+  {
+    "submission_id": "f00-format",
+    "assignment_id": "lab-example",
+    "family_id": "f00",
+    "split": "tune",
+    "variant": "format",
+    "origin": "f00-original"
+  },
+  {
+    "submission_id": "f00-renamed",
+    "assignment_id": "lab-example",
+    "family_id": "f00",
+    "split": "tune",
+    "variant": "renamed",
+    "origin": "f00-original"
+  },
+  {
+    "submission_id": "f00-rewrite",
+    "assignment_id": "lab-example",
+    "family_id": "f00",
+    "split": "tune",
+    "variant": "rewrite",
+    "origin": "f00-original"
+  },
+  {
+    "submission_id": "f01-original",
+    "assignment_id": "lab-example",
+    "family_id": "f01",
+    "split": "tune",
+    "variant": "original",
+    "origin": "написан для ЛР"
+  },
+  {
+    "submission_id": "f01-exact",
+    "assignment_id": "lab-example",
+    "family_id": "f01",
+    "split": "tune",
+    "variant": "exact",
+    "origin": "f01-original"
+  },
+  {
+    "submission_id": "f01-format",
+    "assignment_id": "lab-example",
+    "family_id": "f01",
+    "split": "tune",
+    "variant": "format",
+    "origin": "f01-original"
+  },
+  {
+    "submission_id": "f01-renamed",
+    "assignment_id": "lab-example",
+    "family_id": "f01",
+    "split": "tune",
+    "variant": "renamed",
+    "origin": "f01-original"
+  },
+  {
+    "submission_id": "f01-rewrite",
+    "assignment_id": "lab-example",
+    "family_id": "f01",
+    "split": "tune",
+    "variant": "rewrite",
+    "origin": "f01-original"
+  },
+  {
+    "submission_id": "f02-original",
+    "assignment_id": "lab-example",
+    "family_id": "f02",
+    "split": "tune",
+    "variant": "original",
+    "origin": "написан для ЛР"
+  },
+  {
+    "submission_id": "f02-exact",
+    "assignment_id": "lab-example",
+    "family_id": "f02",
+    "split": "tune",
+    "variant": "exact",
+    "origin": "f02-original"
+  },
+  {
+    "submission_id": "f02-format",
+    "assignment_id": "lab-example",
+    "family_id": "f02",
+    "split": "tune",
+    "variant": "format",
+    "origin": "f02-original"
+  },
+  {
+    "submission_id": "f02-renamed",
+    "assignment_id": "lab-example",
+    "family_id": "f02",
+    "split": "tune",
+    "variant": "renamed",
+    "origin": "f02-original"
+  },
+  {
+    "submission_id": "f02-rewrite",
+    "assignment_id": "lab-example",
+    "family_id": "f02",
+    "split": "tune",
+    "variant": "rewrite",
+    "origin": "f02-original"
+  },
+  {
+    "submission_id": "f03-original",
+    "assignment_id": "lab-example",
+    "family_id": "f03",
+    "split": "tune",
+    "variant": "original",
+    "origin": "написан для ЛР"
+  },
+  {
+    "submission_id": "f03-exact",
+    "assignment_id": "lab-example",
+    "family_id": "f03",
+    "split": "tune",
+    "variant": "exact",
+    "origin": "f03-original"
+  },
+  {
+    "submission_id": "f03-format",
+    "assignment_id": "lab-example",
+    "family_id": "f03",
+    "split": "tune",
+    "variant": "format",
+    "origin": "f03-original"
+  },
+  {
+    "submission_id": "f03-renamed",
+    "assignment_id": "lab-example",
+    "family_id": "f03",
+    "split": "tune",
+    "variant": "renamed",
+    "origin": "f03-original"
+  },
+  {
+    "submission_id": "f03-rewrite",
+    "assignment_id": "lab-example",
+    "family_id": "f03",
+    "split": "tune",
+    "variant": "rewrite",
+    "origin": "f03-original"
+  },
+  {
+    "submission_id": "f04-original",
+    "assignment_id": "lab-example",
+    "family_id": "f04",
+    "split": "tune",
+    "variant": "original",
+    "origin": "написан для ЛР"
+  },
+  {
+    "submission_id": "f04-exact",
+    "assignment_id": "lab-example",
+    "family_id": "f04",
+    "split": "tune",
+    "variant": "exact",
+    "origin": "f04-original"
+  },
+  {
+    "submission_id": "f04-format",
+    "assignment_id": "lab-example",
+    "family_id": "f04",
+    "split": "tune",
+    "variant": "format",
+    "origin": "f04-original"
+  },
+  {
+    "submission_id": "f04-renamed",
+    "assignment_id": "lab-example",
+    "family_id": "f04",
+    "split": "tune",
+    "variant": "renamed",
+    "origin": "f04-original"
+  },
+  {
+    "submission_id": "f04-rewrite",
+    "assignment_id": "lab-example",
+    "family_id": "f04",
+    "split": "tune",
+    "variant": "rewrite",
+    "origin": "f04-original"
+  },
+  {
+    "submission_id": "f05-original",
+    "assignment_id": "lab-example",
+    "family_id": "f05",
+    "split": "tune",
+    "variant": "original",
+    "origin": "написан для ЛР"
+  },
+  {
+    "submission_id": "f05-exact",
+    "assignment_id": "lab-example",
+    "family_id": "f05",
+    "split": "tune",
+    "variant": "exact",
+    "origin": "f05-original"
+  },
+  {
+    "submission_id": "f05-format",
+    "assignment_id": "lab-example",
+    "family_id": "f05",
+    "split": "tune",
+    "variant": "format",
+    "origin": "f05-original"
+  },
+  {
+    "submission_id": "f05-renamed",
+    "assignment_id": "lab-example",
+    "family_id": "f05",
+    "split": "tune",
+    "variant": "renamed",
+    "origin": "f05-original"
+  },
+  {
+    "submission_id": "f05-rewrite",
+    "assignment_id": "lab-example",
+    "family_id": "f05",
+    "split": "tune",
+    "variant": "rewrite",
+    "origin": "f05-original"
+  },
+  {
+    "submission_id": "f06-original",
+    "assignment_id": "lab-example",
+    "family_id": "f06",
+    "split": "test",
+    "variant": "original",
+    "origin": "написан для ЛР"
+  },
+  {
+    "submission_id": "f06-exact",
+    "assignment_id": "lab-example",
+    "family_id": "f06",
+    "split": "test",
+    "variant": "exact",
+    "origin": "f06-original"
+  },
+  {
+    "submission_id": "f06-format",
+    "assignment_id": "lab-example",
+    "family_id": "f06",
+    "split": "test",
+    "variant": "format",
+    "origin": "f06-original"
+  },
+  {
+    "submission_id": "f06-renamed",
+    "assignment_id": "lab-example",
+    "family_id": "f06",
+    "split": "test",
+    "variant": "renamed",
+    "origin": "f06-original"
+  },
+  {
+    "submission_id": "f06-rewrite",
+    "assignment_id": "lab-example",
+    "family_id": "f06",
+    "split": "test",
+    "variant": "rewrite",
+    "origin": "f06-original"
+  },
+  {
+    "submission_id": "f07-original",
+    "assignment_id": "lab-example",
+    "family_id": "f07",
+    "split": "test",
+    "variant": "original",
+    "origin": "написан для ЛР"
+  },
+  {
+    "submission_id": "f07-exact",
+    "assignment_id": "lab-example",
+    "family_id": "f07",
+    "split": "test",
+    "variant": "exact",
+    "origin": "f07-original"
+  },
+  {
+    "submission_id": "f07-format",
+    "assignment_id": "lab-example",
+    "family_id": "f07",
+    "split": "test",
+    "variant": "format",
+    "origin": "f07-original"
+  },
+  {
+    "submission_id": "f07-renamed",
+    "assignment_id": "lab-example",
+    "family_id": "f07",
+    "split": "test",
+    "variant": "renamed",
+    "origin": "f07-original"
+  },
+  {
+    "submission_id": "f07-rewrite",
+    "assignment_id": "lab-example",
+    "family_id": "f07",
+    "split": "test",
+    "variant": "rewrite",
+    "origin": "f07-original"
+  },
+  {
+    "submission_id": "f08-original",
+    "assignment_id": "lab-example",
+    "family_id": "f08",
+    "split": "test",
+    "variant": "original",
+    "origin": "написан для ЛР"
+  },
+  {
+    "submission_id": "f08-exact",
+    "assignment_id": "lab-example",
+    "family_id": "f08",
+    "split": "test",
+    "variant": "exact",
+    "origin": "f08-original"
+  },
+  {
+    "submission_id": "f08-format",
+    "assignment_id": "lab-example",
+    "family_id": "f08",
+    "split": "test",
+    "variant": "format",
+    "origin": "f08-original"
+  },
+  {
+    "submission_id": "f08-renamed",
+    "assignment_id": "lab-example",
+    "family_id": "f08",
+    "split": "test",
+    "variant": "renamed",
+    "origin": "f08-original"
+  },
+  {
+    "submission_id": "f08-rewrite",
+    "assignment_id": "lab-example",
+    "family_id": "f08",
+    "split": "test",
+    "variant": "rewrite",
+    "origin": "f08-original"
+  },
+  {
+    "submission_id": "f09-original",
+    "assignment_id": "lab-example",
+    "family_id": "f09",
+    "split": "test",
+    "variant": "original",
+    "origin": "написан для ЛР"
+  },
+  {
+    "submission_id": "f09-exact",
+    "assignment_id": "lab-example",
+    "family_id": "f09",
+    "split": "test",
+    "variant": "exact",
+    "origin": "f09-original"
+  },
+  {
+    "submission_id": "f09-format",
+    "assignment_id": "lab-example",
+    "family_id": "f09",
+    "split": "test",
+    "variant": "format",
+    "origin": "f09-original"
+  },
+  {
+    "submission_id": "f09-renamed",
+    "assignment_id": "lab-example",
+    "family_id": "f09",
+    "split": "test",
+    "variant": "renamed",
+    "origin": "f09-original"
+  },
+  {
+    "submission_id": "f09-rewrite",
+    "assignment_id": "lab-example",
+    "family_id": "f09",
+    "split": "test",
+    "variant": "rewrite",
+    "origin": "f09-original"
+  },
+  {
+    "submission_id": "f10-original",
+    "assignment_id": "lab-example",
+    "family_id": "f10",
+    "split": "test",
+    "variant": "original",
+    "origin": "написан для ЛР"
+  },
+  {
+    "submission_id": "f10-exact",
+    "assignment_id": "lab-example",
+    "family_id": "f10",
+    "split": "test",
+    "variant": "exact",
+    "origin": "f10-original"
+  },
+  {
+    "submission_id": "f10-format",
+    "assignment_id": "lab-example",
+    "family_id": "f10",
+    "split": "test",
+    "variant": "format",
+    "origin": "f10-original"
+  },
+  {
+    "submission_id": "f10-renamed",
+    "assignment_id": "lab-example",
+    "family_id": "f10",
+    "split": "test",
+    "variant": "renamed",
+    "origin": "f10-original"
+  },
+  {
+    "submission_id": "f10-rewrite",
+    "assignment_id": "lab-example",
+    "family_id": "f10",
+    "split": "test",
+    "variant": "rewrite",
+    "origin": "f10-original"
+  },
+  {
+    "submission_id": "f11-original",
+    "assignment_id": "lab-example",
+    "family_id": "f11",
+    "split": "test",
+    "variant": "original",
+    "origin": "написан для ЛР"
+  },
+  {
+    "submission_id": "f11-exact",
+    "assignment_id": "lab-example",
+    "family_id": "f11",
+    "split": "test",
+    "variant": "exact",
+    "origin": "f11-original"
+  },
+  {
+    "submission_id": "f11-format",
+    "assignment_id": "lab-example",
+    "family_id": "f11",
+    "split": "test",
+    "variant": "format",
+    "origin": "f11-original"
+  },
+  {
+    "submission_id": "f11-renamed",
+    "assignment_id": "lab-example",
+    "family_id": "f11",
+    "split": "test",
+    "variant": "renamed",
+    "origin": "f11-original"
+  },
+  {
+    "submission_id": "f11-rewrite",
+    "assignment_id": "lab-example",
+    "family_id": "f11",
+    "split": "test",
+    "variant": "rewrite",
+    "origin": "f11-original"
+  },
+  {
+    "submission_id": "f12-template",
+    "assignment_id": "lab-example",
+    "family_id": "f12",
+    "split": "tune",
+    "variant": "template",
+    "origin": "написан для ЛР"
+  },
+  {
+    "submission_id": "f13-template",
+    "assignment_id": "lab-example",
+    "family_id": "f13",
+    "split": "tune",
+    "variant": "template",
+    "origin": "написан для ЛР"
+  },
+  {
+    "submission_id": "f14-template",
+    "assignment_id": "lab-example",
+    "family_id": "f14",
+    "split": "test",
+    "variant": "template",
+    "origin": "написан для ЛР"
+  },
+  {
+    "submission_id": "f15-template",
+    "assignment_id": "lab-example",
+    "family_id": "f15",
+    "split": "test",
+    "variant": "template",
+    "origin": "написан для ЛР"
+  }
+]
