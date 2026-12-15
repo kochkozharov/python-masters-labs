@@ -86,8 +86,8 @@ def fingerprint(data: object) -> str:
 def _fields(data: object, required: tuple[str, ...], prefix: str = "") -> dict:
     if not isinstance(data, dict):
         raise SubmissionError("schema", prefix.rstrip(".") or "$", "Ожидается объект")
-    for name in sorted(data.keys() - set(required)):
-        raise SubmissionError("schema", prefix + name, "Неизвестное поле")
+    for name in data.keys() - set(required):
+        raise SubmissionError("schema", prefix + str(name), "Неизвестное поле")
     for name in required:
         if name not in data:
             raise SubmissionError("schema", prefix + name, "Обязательное поле")
