@@ -34,3 +34,45 @@ uv run lab-review --db demo.sqlite report "$job"
 При постановке задания `analyze --queue-limit N` задаёт вместимость для базы. По умолчанию она равна 6. Лимит сохраняется при успешной постановке. Задание занимает место до завершения или отмены, в том числе при повторной попытке. При переполнении CLI возвращает код `queue_full` и сохраняет исходную сдачу. Повтор принятого ключа возвращает прежнее задание, даже когда очередь заполнена. Параметр `work --queue-limit` задаёт размер внутренней очереди исполнителя.
 
 После остановки обработчика запустите `work` ещё раз. CLI получит блокировку, запишет прерывание в историю и обработает ожидающие задания.
+
+## ЛР 4 и релиз
+
+Сборка обоих wheel и установка в отдельное окружение вне исходников. Команды запускаются из корня репозитория.
+
+```sh
+repo="$PWD"
+uv build --wheel
+uv build --wheel examples/plugins --out-dir dist
+target="$(mktemp -d)"
+uv venv "$target/.venv"
+cd "$target"
+uv pip install --python .venv/bin/python "$repo"/dist/lab_review-1.0.0-*.whl "$repo"/dist/lab_review_example-1.0.0-*.whl
+.venv/bin/python -m unittest discover -s "$repo/tests" -v
+```
+
+Сценарий защиты в этом же окружении. Пример `example-2` содержит AI-декларацию.
+
+```sh
+.venv/bin/lab-review --db demo.sqlite import "$repo/data/submissions.jsonl"
+job=$(.venv/bin/lab-review --db demo.sqlite analyze example-2 --key demo --analyzer ai-declaration --plugin ai-declaration | .venv/bin/python -c 'import json, sys; print(json.load(sys.stdin)["job_id"])')
+.venv/bin/lab-review --db demo.sqlite report "$job"
+.venv/bin/lab-review --db demo.sqlite decide "$job" --teacher-id teacher-demo no_issue --rationale 'Декларация заполнена'
+.venv/bin/lab-review --db demo.sqlite student-report "$job" --student-id demo-2
+.venv/bin/lab-review --db demo.sqlite diagnostics
+```
+
+Для разбора отказов используйте плагины `broken` и `unavailable`. Передайте имя в `--analyzer` и `--plugin`. Число попыток, начальную задержку и разброс задают `--max-attempts`, `--backoff` и `--jitter`. Логи попыток идут в stderr, результат команды выводится в stdout. После принудительной остановки обработчика запустите `lab-review --db demo.sqlite recover`. Тест `test_crash_before_commit_and_after_commit` завершает процесс в обеих точках и запускает восстановление отдельным CLI-процессом.
+
+Для показа отмены запустите `analyze example-2 --analyzer slow --plugin slow --timeout 60`. Событие `running` в stderr содержит `job_id`. В другом терминале выполните `lab-review --db demo.sqlite cancel JOB_ID`.
+
+```sh
+.venv/bin/lab-review --db demo.sqlite backup backup.sqlite
+.venv/bin/lab-review --db restored.sqlite restore backup.sqlite
+.venv/bin/lab-review --db restored.sqlite report "$job"
+```
+
+Имена файлов для назначения backup и restore должны быть свободны. [Модель данных, переходы и ограничения](reports/lab-4.md) описаны в отчёте.
+
+### Подключение анализатора
+
+Внешний пакет объявляет фабрику без аргументов в группе `lab_review.analyzers` в `pyproject.toml`. Метод `analyze(submission, context)` возвращает `AnalysisReport` с тем же `submission_id` и с `analyzer_id`, совпадающим с именем точки входа. Укажите версию в `analyzer_version` отчёта. Если фабрика объявляет атрибут `version`, исполнитель проверяет совпадение версии с конфигурацией задания. Контекст даёт правила задания и доступ к репозиторию. Пример есть в [examples/plugins](examples/plugins/pyproject.toml).

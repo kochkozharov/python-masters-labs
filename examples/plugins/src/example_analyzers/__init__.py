@@ -1,3 +1,5 @@
+from time import sleep
+
 from lab_review.analysis import Context
 from lab_review.executor import TransientFailure
 from lab_review.models import AnalysisReport, Feedback, Submission
@@ -31,3 +33,11 @@ class UnavailableAnalyzer:
 
     def analyze(self, submission: Submission, context: Context) -> AnalysisReport:
         raise TransientFailure("dependency_unavailable")
+
+
+class SlowAnalyzer:
+    version = "1"
+
+    def analyze(self, submission: Submission, context: Context) -> AnalysisReport:
+        sleep(30)
+        return AnalysisReport(submission.submission_id, "slow", self.version)

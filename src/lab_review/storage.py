@@ -1,14 +1,18 @@
 import json
 import sqlite3
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
 from .intake import check_duplicate
-from .models import AnalysisReport, Evidence, Feedback, Similarity, Submission, SubmissionError, fingerprint, parse_submission
+from .models import (
+    AnalysisReport, Evidence, Feedback, Similarity, Submission, SubmissionError, TeacherDecision,
+    fingerprint, parse_submission,
+)
+from .reliability import RetryPolicy
 
 
 SCHEMA = """
@@ -58,6 +62,15 @@ CREATE TABLE IF NOT EXISTS report_ack (
     job_id TEXT PRIMARY KEY REFERENCES reports(job_id),
     confirmed_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS decisions (
+    decision_id TEXT PRIMARY KEY,
+    report_id TEXT NOT NULL REFERENCES reports(job_id),
+    teacher_id TEXT NOT NULL,
+    outcome TEXT NOT NULL CHECK(outcome IN ('no_issue', 'needs_clarification', 'policy_violation')),
+    rationale TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS decisions_report ON decisions(report_id, created_at);
 """
 
 
@@ -102,6 +115,31 @@ def _job(row: sqlite3.Row) -> AnalysisJob:
     data = dict(row)
     data["config"] = json.loads(data["config"])
     return AnalysisJob(**data)
+
+
+def _same_config(previous: AnalysisJob, config: dict, config_hash: str) -> bool:
+    if previous.config_hash == config_hash:
+        return True
+    if "retry" in previous.config or config.get("retry") != asdict(RetryPolicy()):
+        return False
+    compatible = {key: value for key, value in config.items() if key not in {"retry", "analyzer_version"}}
+    return config.get("analyzer_version") in (None, "1") and previous.config_hash == fingerprint(compatible)
+
+
+def copy_database(source: Path, destination: Path) -> None:
+    with closing(sqlite3.connect(source.resolve().as_uri() + "?mode=ro", uri=True)) as original:
+        table = original.execute(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'submissions'"
+        ).fetchone()
+        if not table:
+            raise ValueError("Файл не является базой lab-review")
+        destination.open("xb").close()
+        try:
+            with closing(sqlite3.connect(destination)) as target:
+                original.backup(target)
+        except BaseException:
+            destination.unlink()
+            raise
 
 
 class SQLiteStore:
@@ -174,9 +212,10 @@ class SQLiteStore:
             row = connection.execute("SELECT * FROM jobs WHERE idempotency_key = ?", (key,)).fetchone()
             if row:
                 previous = _job(row)
-                if (previous.submission_id, previous.submission_hash, previous.analyzer_id, previous.config_hash) != (
-                    submission.submission_id, submission_hash, analyzer, config_hash,
-                ):
+                same_submission = (previous.submission_id, previous.submission_hash, previous.analyzer_id) == (
+                    submission.submission_id, submission_hash, analyzer,
+                )
+                if not same_submission or not _same_config(previous, config, config_hash):
                     raise SubmissionError("conflict", "idempotency_key", "Ключ использован с другой нагрузкой")
                 return previous
             if queue_limit is not None:
@@ -306,6 +345,34 @@ class SQLiteStore:
         with self.connection() as connection:
             row = connection.execute("SELECT data FROM reports WHERE job_id = ?", (job_id,)).fetchone()
         return decode_report(row["data"]) if row else None
+
+    def decide(self, report_id: str, teacher_id: str, outcome: str, rationale: str) -> TeacherDecision:
+        teacher_id, rationale = teacher_id.strip(), rationale.strip()
+        if not teacher_id:
+            raise ValueError("Нужен ID преподавателя")
+        if outcome not in ("no_issue", "needs_clarification", "policy_violation"):
+            raise ValueError("Неизвестный результат проверки")
+        if outcome == "policy_violation" and not rationale:
+            raise ValueError("Для нарушения требуется пояснение")
+        decision = TeacherDecision(uuid4().hex, report_id, teacher_id, outcome, rationale, now())
+        with self.connection(write=True) as connection:
+            if not connection.execute("SELECT 1 FROM reports WHERE job_id = ?", (report_id,)).fetchone():
+                raise ValueError("Отчёт ещё не готов")
+            connection.execute(
+                """INSERT INTO decisions (decision_id, report_id, teacher_id, outcome, rationale, created_at)
+                   VALUES (:decision_id, :report_id, :teacher_id, :outcome, :rationale, :created_at)""",
+                asdict(decision),
+            )
+        return decision
+
+    def decisions(self, report_id: str) -> list[TeacherDecision]:
+        with self.connection() as connection:
+            return [
+                TeacherDecision(**row) for row in connection.execute(
+                    "SELECT * FROM decisions WHERE report_id = ? ORDER BY created_at, rowid",
+                    (report_id,),
+                )
+            ]
 
     def attempts(self, job_id: str) -> list[dict]:
         with self.connection() as connection:

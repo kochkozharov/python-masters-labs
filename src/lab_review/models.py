@@ -78,6 +78,16 @@ class AnalysisReport:
     config_hash: str | None = None
 
 
+@dataclass(frozen=True)
+class TeacherDecision:
+    decision_id: str
+    report_id: str
+    teacher_id: str
+    outcome: str
+    rationale: str
+    created_at: str
+
+
 def fingerprint(data: object) -> str:
     payload = json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     return sha256(payload.encode()).hexdigest()
@@ -86,8 +96,9 @@ def fingerprint(data: object) -> str:
 def _fields(data: object, required: tuple[str, ...], prefix: str = "") -> dict:
     if not isinstance(data, dict):
         raise SubmissionError("schema", prefix.rstrip(".") or "$", "Ожидается объект")
-    for name in data.keys() - set(required):
-        raise SubmissionError("schema", prefix + str(name), "Неизвестное поле")
+    for name in data:
+        if name not in required:
+            raise SubmissionError("schema", prefix + str(name), "Неизвестное поле")
     for name in required:
         if name not in data:
             raise SubmissionError("schema", prefix + name, "Обязательное поле")

@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 from lab_review.executor import TransientFailure
 from lab_review.jobs import JobRunner, config_for
-from lab_review.models import AnalysisReport, Assignment, parse_submission
+from lab_review.models import AnalysisReport, Assignment, SubmissionError, parse_submission
 from lab_review.reliability import RetryPolicy
 from lab_review.storage import SQLiteStore
 from test_intake import FIRST
@@ -123,3 +123,15 @@ class ReliabilityTests(unittest.TestCase):
         with self.store.worker_lock(), self.assertRaisesRegex(ValueError, "уже запущены"):
             with SQLiteStore(self.path).worker_lock():
                 self.fail("Получена вторая блокировка")
+
+    def test_existing_job_key_survives_release_defaults(self):
+        config = config_for(
+            Assignment("lab-example"), 5, .25, [], iter(()), RetryPolicy(), "1",
+        )
+        old = {key: value for key, value in config.items() if key not in {"retry", "analyzer_version"}}
+        job = self.store.enqueue(self.submission, "length", old, "existing")
+        repeated = self.store.enqueue(self.submission, "length", config, "existing")
+        self.assertEqual(job, repeated)
+        changed = {**config, "retry": {"max_attempts": 2, "backoff": .05, "jitter": .02}}
+        with self.assertRaises(SubmissionError):
+            self.store.enqueue(self.submission, "length", changed, "existing")

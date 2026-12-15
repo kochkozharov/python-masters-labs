@@ -14,7 +14,7 @@ from .jobs import JobRunner, config_for
 from .models import Assignment, SubmissionError, parse_submission
 from .reliability import RetryPolicy
 from .similarity import DEFAULT_THRESHOLDS, SimilarityAnalyzer
-from .storage import SQLiteStore
+from .storage import SQLiteStore, copy_database
 
 
 def positive(value: str) -> int:
@@ -54,6 +54,17 @@ def parser() -> argparse.ArgumentParser:
     for name in ("status", "report", "cancel"):
         command = commands.add_parser(name)
         command.add_argument("job_id")
+    decide = commands.add_parser("decide")
+    decide.add_argument("job_id")
+    decide.add_argument("--teacher-id", required=True)
+    decide.add_argument("outcome", choices=("no_issue", "needs_clarification", "policy_violation"))
+    decide.add_argument("--rationale", default="")
+    student = commands.add_parser("student-report")
+    student.add_argument("job_id")
+    student.add_argument("--student-id", required=True)
+    for name in ("backup", "restore"):
+        command = commands.add_parser(name)
+        command.add_argument("file", type=Path)
     return root
 
 
@@ -63,7 +74,13 @@ def execute(args: argparse.Namespace) -> object:
         with JSONLSource(args.file) as source:
             return import_submissions(source, repository)
 
-    store = SQLiteStore(args.db or Path("lab-review.sqlite"))
+    database = args.db or Path("lab-review.sqlite")
+    if args.command in {"backup", "restore"}:
+        source, destination = (database, args.file) if args.command == "backup" else (args.file, database)
+        copy_database(source, destination)
+        return {"source": str(source), "destination": str(destination)}
+
+    store = SQLiteStore(database)
     runner = JobRunner(store, log=lambda line: print(line, file=sys.stderr, flush=True))
     if args.command == "submit":
         submission, duplicate = store.accept(parse_submission(args.file.read_bytes()))
@@ -109,6 +126,10 @@ def execute(args: argparse.Namespace) -> object:
         return jobs if args.command == "work" else {**recovery, "jobs": jobs}
     if args.command == "diagnostics":
         return store.diagnostics()
+    if args.command == "decide":
+        return asdict(store.decide(args.job_id, args.teacher_id, args.outcome, args.rationale))
+    if args.command == "student-report":
+        return student_report(store, args.job_id, args.student_id)
     job = store.get_job(args.job_id)
     if args.command == "status":
         return {"job": asdict(job), "attempts": store.attempts(job.job_id)}
@@ -117,7 +138,38 @@ def execute(args: argparse.Namespace) -> object:
     report = store.get_report(job.job_id)
     if report is None:
         raise ValueError("Отчёт ещё не готов")
-    return {"report_id": job.job_id, "report": asdict(report)}
+    return {
+        "report_id": job.job_id, "report": asdict(report),
+        "decisions": [asdict(decision) for decision in store.decisions(job.job_id)],
+    }
+
+
+def student_report(store: SQLiteStore, job_id: str, student_id: str) -> dict:
+    try:
+        job = store.get_job(job_id)
+    except ValueError:
+        raise ValueError("Отчёт недоступен") from None
+    submission = store.get_submission(job.submission_id)
+    report = store.get_report(job_id)
+    if submission is None or submission.student_id != student_id or report is None:
+        raise ValueError("Отчёт недоступен")
+    return {
+        "report_id": job_id,
+        "submission_id": report.submission_id,
+        "review_required": report.review_required,
+        "rubric_feedback": [asdict(item) for item in report.rubric_feedback],
+        "similarity": [
+            {
+                "score": item.score, "explanation": item.explanation,
+                "evidence": [asdict(row) for row in item.evidence if row.submission_id == job.submission_id],
+            }
+            for item in report.similarity
+        ],
+        "decisions": [
+            {"outcome": decision.outcome, "rationale": decision.rationale, "created_at": decision.created_at}
+            for decision in store.decisions(job_id)
+        ],
+    }
 
 
 def main() -> None:
