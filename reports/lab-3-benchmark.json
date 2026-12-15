@@ -1,0 +1,35 @@
+{
+  "python": "3.14.2",
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "jobs_per_run": 20,
+  "workers": 3,
+  "repeats": 3,
+  "delayed_source": [
+    {
+      "mode": "sequential",
+      "seconds": 0.680173,
+      "throughput_per_second": 29.4,
+      "errors": 0
+    },
+    {
+      "mode": "threads",
+      "seconds": 0.242012,
+      "throughput_per_second": 82.64,
+      "errors": 0
+    }
+  ],
+  "cpu_analysis": [
+    {
+      "mode": "sequential",
+      "seconds": 0.348122,
+      "throughput_per_second": 57.45,
+      "errors": 0
+    },
+    {
+      "mode": "processes",
+      "seconds": 0.179804,
+      "throughput_per_second": 111.23,
+      "errors": 0
+    }
+  ]
+}
