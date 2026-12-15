@@ -154,6 +154,8 @@ def top_candidates(
 
 
 class SimilarityAnalyzer:
+    version = "1"
+
     def __init__(
         self, method: str, corpus: Callable[[], Iterator[Submission]], threshold: float | None = None,
     ) -> None:
@@ -173,6 +175,6 @@ class SimilarityAnalyzer:
         reports = top_candidates(features(submission, template), candidates, self.method, 5)
         review = any(report.score is not None and report.score >= self.threshold for report in reports)
         return AnalysisReport(
-            submission.submission_id, self.method, "1", similarity=reports, review_required=review,
+            submission.submission_id, self.method, self.version, similarity=reports, review_required=review,
             config_hash=fingerprint((self.method, self.threshold, template)),
         )

@@ -50,6 +50,14 @@ CREATE TABLE IF NOT EXISTS reports (
     job_id TEXT PRIMARY KEY REFERENCES jobs(job_id),
     data TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS retry_schedule (
+    job_id TEXT PRIMARY KEY REFERENCES jobs(job_id),
+    due_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS report_ack (
+    job_id TEXT PRIMARY KEY REFERENCES reports(job_id),
+    confirmed_at TEXT NOT NULL
+);
 """
 
 
@@ -130,12 +138,6 @@ class SQLiteStore:
         finally:
             connection.close()
 
-    def recover_running(self) -> None:
-        with self.connection(write=True) as connection:
-            rows = connection.execute("SELECT * FROM jobs WHERE status = 'running'").fetchall()
-            for row in rows:
-                self._finish(connection, _job(row), "queued", 0, "interrupted", "interrupted")
-
     def get_submission(self, submission_id: str) -> Submission | None:
         with self.connection() as connection:
             row = connection.execute(
@@ -205,7 +207,8 @@ class SQLiteStore:
         with self.connection() as connection:
             return [
                 row["job_id"] for row in connection.execute(
-                    "SELECT job_id FROM jobs WHERE status = 'queued' ORDER BY created_at, job_id LIMIT ?",
+                    """SELECT jobs.job_id FROM jobs LEFT JOIN retry_schedule USING (job_id)
+                       WHERE status = 'queued' ORDER BY COALESCE(due_at, created_at), jobs.job_id LIMIT ?""",
                     (limit,),
                 )
             ]
@@ -216,12 +219,14 @@ class SQLiteStore:
             row = connection.execute(
                 """UPDATE jobs SET status = 'running', attempt_no = attempt_no + 1,
                    updated_at = ?, error_code = NULL WHERE job_id = ? AND status = 'queued'
+                   AND NOT EXISTS (SELECT 1 FROM retry_schedule WHERE job_id = jobs.job_id AND due_at > ?)
                    RETURNING *""",
-                (timestamp, job_id),
+                (timestamp, job_id, timestamp),
             ).fetchone()
             if row is None:
                 return None
             job = _job(row)
+            connection.execute("DELETE FROM retry_schedule WHERE job_id = ?", (job_id,))
             connection.execute(
                 """INSERT INTO attempts (job_id, attempt_no, status, started_at)
                    VALUES (?, ?, 'running', ?)""", (job_id, job.attempt_no, timestamp),
@@ -253,10 +258,49 @@ class SQLiteStore:
             connection.execute("INSERT INTO reports VALUES (?, ?)", (job.job_id, encode(asdict(report))))
             return True
 
-    def save_failure(self, job: AnalysisJob, duration_ms: int, error: str, retry: bool = False) -> bool:
+    def save_failure(
+        self, job: AnalysisJob, duration_ms: int, error: str, due_at: str | None = None,
+    ) -> bool:
+        status = "queued" if due_at else "failed"
+        attempt_status = "interrupted" if error == "interrupted" else "failed"
         with self.connection(write=True) as connection:
-            status = "queued" if retry else "failed"
-            return self._finish(connection, job, status, duration_ms, error, "failed")
+            changed = self._finish(connection, job, status, duration_ms, error, attempt_status)
+            if changed and due_at:
+                connection.execute("INSERT INTO retry_schedule VALUES (?, ?)", (job.job_id, due_at))
+            return changed
+
+    def retry_delay(self, job_id: str) -> float:
+        with self.connection() as connection:
+            row = connection.execute("SELECT due_at FROM retry_schedule WHERE job_id = ?", (job_id,)).fetchone()
+        if row is None:
+            return 0
+        delay = datetime.fromisoformat(row["due_at"]) - datetime.now(timezone.utc)
+        return max(delay.total_seconds(), 0)
+
+    def acknowledge(self, job_id: str) -> bool:
+        with self.connection(write=True) as connection:
+            return bool(connection.execute(
+                "INSERT OR IGNORE INTO report_ack VALUES (?, ?)", (job_id, now()),
+            ).rowcount)
+
+    def interrupted(self) -> tuple[list[AnalysisJob], list[AnalysisJob]]:
+        with self.connection() as connection:
+            running = connection.execute("SELECT * FROM jobs WHERE status = 'running' ORDER BY created_at")
+            unconfirmed = connection.execute(
+                """SELECT jobs.* FROM jobs JOIN reports USING (job_id)
+                   LEFT JOIN report_ack USING (job_id) WHERE confirmed_at IS NULL ORDER BY created_at"""
+            )
+            return [_job(row) for row in running], [_job(row) for row in unconfirmed]
+
+    def diagnostics(self) -> dict:
+        with self.connection() as connection:
+            jobs = connection.execute("SELECT status, COUNT(*) AS quantity FROM jobs GROUP BY status")
+            durations = connection.execute(
+                """SELECT COUNT(*) AS attempts, COALESCE(SUM(attempt_no > 1), 0) AS retries,
+                   COALESCE(SUM(duration_ms), 0) AS total_duration_ms,
+                   COALESCE(AVG(duration_ms), 0) AS mean_duration_ms FROM attempts"""
+            ).fetchone()
+            return {"jobs": {row["status"]: row["quantity"] for row in jobs}, **dict(durations)}
 
     def get_report(self, job_id: str) -> AnalysisReport | None:
         with self.connection() as connection:
@@ -281,6 +325,7 @@ class SQLiteStore:
             ).fetchone()
             if row is None:
                 return False
+            connection.execute("DELETE FROM retry_schedule WHERE job_id = ?", (job_id,))
             connection.execute(
                 """UPDATE attempts SET status = 'cancelled', ended_at = ?, error_code = 'cancelled'
                    WHERE job_id = ? AND attempt_no = ? AND status = 'running'""",

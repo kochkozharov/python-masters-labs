@@ -9,6 +9,8 @@ requires-python = ">=3.11"
 
 [project.entry-points."lab_review.analyzers"]
 ai-declaration = "example_analyzers:DeclarationAnalyzer"
+broken = "example_analyzers:BrokenAnalyzer"
+unavailable = "example_analyzers:UnavailableAnalyzer"
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -47,14 +47,18 @@ class AnalyzerRegistry:
 
 
 class LengthAnalyzer:
+    version = "1"
+
     def analyze(self, submission: Submission, context: Context) -> AnalysisReport:
         text = sum(bool(line.strip()) for line in submission.text.splitlines())
         code = sum(bool(line.strip()) for line in submission.code.splitlines())
         feedback = Feedback("length", f"Непустых строк текста: {text}, кода: {code}")
-        return AnalysisReport(submission.submission_id, "length", "1", rubric_feedback=(feedback,))
+        return AnalysisReport(submission.submission_id, "length", self.version, rubric_feedback=(feedback,))
 
 
 class TemplateAnalyzer:
+    version = "1"
+
     def analyze(self, submission: Submission, context: Context) -> AnalysisReport:
         template = set(context.assignment.template)
         matches = tuple(
@@ -65,7 +69,7 @@ class TemplateAnalyzer:
         )
         explanation = "Совпадение с разрешённым шаблоном" if matches else "Шаблон не найден"
         report = Similarity(float(bool(matches)), explanation, matches)
-        return AnalysisReport(submission.submission_id, "template", "1", similarity=(report,))
+        return AnalysisReport(submission.submission_id, "template", self.version, similarity=(report,))
 
 
 def default_registry(plugins: Iterable[str] = ()) -> AnalyzerRegistry:
